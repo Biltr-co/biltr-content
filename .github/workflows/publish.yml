@@ -1,0 +1,22 @@
+# Every change to main here asks the website (Biltr-co/biltr-web, private) to build and deploy itself again, so a
+# new post or changelog update goes live in a few minutes. Needs one repository secret (Settings › Secrets and
+# variables › Actions): SITE_DEPLOY_TOKEN, a fine-grained token with access to Biltr-co/biltr-web only and
+# "Contents: Read and write" (the README says how to make it).
+
+name: Publish to biltr.co
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ask the website to rebuild
+        env:
+          GH_TOKEN: ${{ secrets.SITE_DEPLOY_TOKEN }}
+        run: gh api repos/Biltr-co/biltr-web/dispatches -f event_type=content-updated
